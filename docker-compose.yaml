@@ -198,7 +198,7 @@ services:
       - docker_network
   postgres:
     image: postgres:15-alpine
-    container_name: postgresdocker compose up -d clickhouse seaweedfs
+    container_name: postgres
     environment:
       POSTGRES_USER: admin
       POSTGRES_PASSWORD: secretsecret
