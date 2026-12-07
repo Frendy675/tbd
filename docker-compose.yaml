@@ -1,180 +1,294 @@
-volumes:
-  nifi-conf:
-  nifi-state:
-  nifi-database:
-  pgdata:
-  mongodb_data:
-  seaweedfs-data1: 
-  seaweedfs-data2:
-  seaweedfs-data3:
-  qdrant_volume:
+# volumes:
+#   nifi-conf:
+#   nifi-state:
+#   nifi-database:
+#   pgdata:
+#   mongodb_data:
+#   seaweedfs-data1: 
+#   seaweedfs-data2:
+#   seaweedfs-data3:
+#   qdrant_volume:
+# networks:
+#   docker_network:
+#     driver: bridge
+# services:
+#   # 18
+#   qdrant:
+#     image: qdrant/qdrant:latest
+#     container_name: qdrant
+#     ports:
+#       - "6333:6333"   # REST API + Web Dashboard
+#       - "6334:6334"   # gRPC
+#     volumes:
+#       - qdrant_volume:/qdrant/storage
+#     networks:
+#       - docker_network
+#   # 16
+#   clickhouse:
+#     image: clickhouse/clickhouse-server:latest
+#     container_name: clickhouse
+#     hostname: clickhouse
+#     environment:
+#       CLICKHOUSE_USER: admin
+#       CLICKHOUSE_PASSWORD: secretsecret
+#       CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
+#     ports:
+#       - "8123:8123" # Web UI
+#       - "9090:9000"
+#     volumes:
+#       - ./clickhouse:/var/lib/clickhouse
+#     networks:
+#       - docker_network
+#   # NoSQL Graph Database
+#   neo4j:
+#     image: neo4j:latest
+#     container_name: neo4j
+#     ports:
+#       - "7474:7474" # UI
+#       - "7687:7687" # Bolt
+#     environment:
+#       - NEO4J_AUTH=neo4j/secretsecret
+#     volumes:
+#       - ./neo4j/data:/data
+#       - ./neo4j/logs:/logs
+#       - ./neo4j/plugins:/plugins
+#     networks:
+#       - docker_network
+#   # NoSQL Column Family
+#   cassandra2:
+#     image: cassandra:latest
+#     container_name: cassandra2
+#     ports:
+#       - "9043:9042"
+#     environment:
+#       CASSANDRA_CLUSTER_NAME: "MyCassandraCluster"
+#       CASSANDRA_SEEDS: "cassandra"
+#       CASSANDRA_DC: "DC1"
+#       CASSANDRA_RACK: "Rack2"
+#       CASSANDRA_ENDPOINT_SNITCH: "GossipingPropertyFileSnitch"
+#       MAX_HEAP_SIZE: "512M"
+#       HEAP_NEWSIZE: "100M"
+#     networks:
+#       - docker_network
+#     volumes:
+#       - ./cassandra2:/var/lib/cassandra
+#     depends_on:
+#       - cassandra
+#   cassandra3:
+#     image: cassandra:latest
+#     container_name: cassandra3
+#     ports:
+#       - "9044:9042"
+#     environment:
+#       CASSANDRA_CLUSTER_NAME: "MyCassandraCluster"
+#       CASSANDRA_SEEDS: "cassandra"
+#       CASSANDRA_DC: "DC1"
+#       CASSANDRA_RACK: "Rack3"
+#       CASSANDRA_ENDPOINT_SNITCH: "GossipingPropertyFileSnitch"
+#       MAX_HEAP_SIZE: "512M"
+#       HEAP_NEWSIZE: "100M"
+#     networks:
+#       - docker_network
+#     volumes:
+#       - ./cassandra3:/var/lib/cassandra
+#     depends_on:
+#       - cassandra2
+#   cassandra:
+#     image: cassandra:latest
+#     container_name: cassandra
+#     ports:
+#       - "9042:9042"
+#     environment:
+#       CASSANDRA_CLUSTER_NAME: "MyCassandraCluster"
+#       CASSANDRA_DC: "DC1"
+#       CASSANDRA_RACK: "Rack1"
+#       CASSANDRA_ENDPOINT_SNITCH: "GossipingPropertyFileSnitch"
+#     networks:
+#       - docker_network
+#     volumes:
+#       - ./cassandra:/var/lib/cassandra
+#   # NoSQL Document Store
+#   mongodb:
+#     image: mongo:latest
+#     container_name: mongodb
+#     ports:
+#       - "27017:27017"
+#     environment:
+#       MONGO_INITDB_ROOT_USERNAME: admin
+#       MONGO_INITDB_ROOT_PASSWORD: secretsecret
+#     networks:
+#       - docker_network 
+#     volumes:
+#       - mongodb_data:/data/db
+#   python:
+#     build: ./python
+#     container_name: python
+#     volumes:
+#       - ./python:/app
+#     tty: true
+#     networks:
+#       - docker_network
+#   minio:
+#     image: minio/minio:latest
+#     container_name: minio
+#     hostname: minio
+#     ports:
+#       - "9000:9000"   # Port API S3
+#       - "9001:9001"   # Port Web Console
+#     environment:
+#       MINIO_ROOT_USER: admin
+#       MINIO_ROOT_PASSWORD: secretsecret
+#     volumes:
+#       - ./minio/data:/data1
+#     #   - ./minio/data2:/data2
+#     #   - ./minio/data3:/data3
+#     #   - ./minio/data4:/data4
+#     command: server /data --console-address ":9001"
+#     # command: server /data1 /data2 /data3 /data4 --console-address ":9001"
+#     restart: unless-stopped
+#     networks:
+#       - docker_network
+#   seaweedfs:
+#     image: chrislusf/seaweedfs
+#     container_name: seaweedfs
+#     ports:
+#       - "8334:8333" # API
+#       - "9334:9333" # Cluster UI
+#       - "8884:8888" # Filer UI
+#     volumes:
+#       - seaweedfs-data1:/data
+#     environment:
+#       - AWS_ACCESS_KEY_ID=admin
+#       - AWS_SECRET_ACCESS_KEY=secret
+#     command: "server -dir=/data -filer -s3 -s3.port=8333 -volume.max=50 -master.volumeSizeLimitMB=200"
+#     networks:
+#       - docker_network
+#   jupyter:
+#     build: ./jupyter
+#     container_name: jupyter
+#     ports:
+#       - "8888:8888"
+#     environment:
+#       - JUPYTER_ENABLE_LAB=yes
+#       - JUPYTER_TOKEN=secretsecret
+#     volumes:
+#       - ./jupyter:/home/jovyan/work
+#     networks:
+#       - docker_network 
+#   kafka:
+#     image: apache/kafka:latest
+#     container_name: kafka
+#     ports:
+#       - "9092:9092"
+#     environment:
+#       KAFKA_NODE_ID: 1
+#       KAFKA_PROCESS_ROLES: 'broker,controller'
+#       KAFKA_LISTENERS: 'INTERNAL://0.0.0.0:9092,EXTERNAL://0.0.0.0:9094,CONTROLLER://0.0.0.0:9093'
+#       KAFKA_ADVERTISED_LISTENERS: 'INTERNAL://kafka:9092,EXTERNAL://localhost:9094'
+#       KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: 'INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT'
+#       KAFKA_INTER_BROKER_LISTENER_NAME: 'INTERNAL'
+#       KAFKA_CONTROLLER_QUORUM_VOTERS: '1@kafka:9093'
+#       KAFKA_CONTROLLER_LISTENER_NAMES: 'CONTROLLER'
+#       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+#       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+#       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+#     volumes:
+#       - ./kafka:/var/lib/kafka/data
+#     networks:
+#       - docker_network
+#   postgres:
+#     image: postgres:15-alpine
+#     container_name: postgres
+#     environment:
+#       POSTGRES_USER: admin
+#       POSTGRES_PASSWORD: secretsecret
+#     ports:
+#       - "5432:5432"
+#     volumes:
+#       - pgdata:/var/lib/postgresql/data
+#     networks:
+#       - docker_network
+#     command:
+#       - postgres
+#       - -c
+#       - wal_level=logical
+#       - -c
+#       - max_replication_slots=10
+#       - -c
+#       - max_wal_senders=10
+#   debezium:
+#     image: quay.io/debezium/connect:3.2
+#     container_name: debezium
+#     ports:
+#       - "8083:8083"
+#     depends_on:
+#       - kafka
+#       - postgres
+#       - seaweedfs
+#       - nifi
+#     environment:
+#       BOOTSTRAP_SERVERS: kafka:9092
+#       GROUP_ID: 1
+#       CONFIG_STORAGE_TOPIC: cdc_connect_configs
+#       OFFSET_STORAGE_TOPIC: cdc_connect_offsets
+#       STATUS_STORAGE_TOPIC: cdc_connect_statuses
+#     networks:
+#       - docker_network
+#   nifi:
+#     image: apache/nifi:2.6.0
+#     container_name: nifi
+#     ports:
+#       - "8443:8443"
+#     environment:
+#       SINGLE_USER_CREDENTIALS_USERNAME: admin
+#       SINGLE_USER_CREDENTIALS_PASSWORD: "AdminNifi123456!"
+#       NIFI_JVM_HEAP_INIT: 256m
+#       NIFI_JVM_HEAP_MAX: 768m
+#     networks:
+#       - docker_network
+#     volumes:
+#       - nifi-conf:/opt/nifi/nifi-current/conf
+#       - nifi-state:/opt/nifi/nifi-current/state
+#       - nifi-database:/opt/nifi/nifi-current/database 
+#   cloudbeaver:
+#     image: dbeaver/cloudbeaver:24.0.0
+#     container_name: cloudbeaver
+#     ports:
+#       - "8080:8978"
+#     volumes:
+#       - ./cloudbeaver:/opt/cloudbeaver/workspace
+#     networks:
+#       - docker_network
+
+
+
+# pertemuan 19
+# networks:
+#   docker_network:
+#     driver: bridge
+# services:
+#   jupyter:
+#     build: ./jupyter
+#     container_name: jupyter
+#     ports:
+#       - "8888:8888"
+#     environment:
+#       - JUPYTER_ENABLE_LAB=yes
+#       - JUPYTER_TOKEN=secretsecret
+#     volumes:
+#       - ./jupyter:/home/jovyan/work
+#     networks:
+#       - docker_network 
+
+
+
+#p20
 networks:
   docker_network:
     driver: bridge
+volumes:
+  seaweedfs-data: 
 services:
-  # 18
-  qdrant:
-    image: qdrant/qdrant:latest
-    container_name: qdrant
-    ports:
-      - "6333:6333"   # REST API + Web Dashboard
-      - "6334:6334"   # gRPC
-    volumes:
-      - qdrant_volume:/qdrant/storage
-    networks:
-      - docker_network
-  # 16
-  clickhouse:
-    image: clickhouse/clickhouse-server:latest
-    container_name: clickhouse
-    hostname: clickhouse
-    environment:
-      CLICKHOUSE_USER: admin
-      CLICKHOUSE_PASSWORD: secretsecret
-      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
-    ports:
-      - "8123:8123" # Web UI
-      - "9090:9000"
-    volumes:
-      - ./clickhouse:/var/lib/clickhouse
-    networks:
-      - docker_network
-  # NoSQL Graph Database
-  neo4j:
-    image: neo4j:latest
-    container_name: neo4j
-    ports:
-      - "7474:7474" # UI
-      - "7687:7687" # Bolt
-    environment:
-      - NEO4J_AUTH=neo4j/secretsecret
-    volumes:
-      - ./neo4j/data:/data
-      - ./neo4j/logs:/logs
-      - ./neo4j/plugins:/plugins
-    networks:
-      - docker_network
-  # NoSQL Column Family
-  cassandra2:
-    image: cassandra:latest
-    container_name: cassandra2
-    ports:
-      - "9043:9042"
-    environment:
-      CASSANDRA_CLUSTER_NAME: "MyCassandraCluster"
-      CASSANDRA_SEEDS: "cassandra"
-      CASSANDRA_DC: "DC1"
-      CASSANDRA_RACK: "Rack2"
-      CASSANDRA_ENDPOINT_SNITCH: "GossipingPropertyFileSnitch"
-      MAX_HEAP_SIZE: "512M"
-      HEAP_NEWSIZE: "100M"
-    networks:
-      - docker_network
-    volumes:
-      - ./cassandra2:/var/lib/cassandra
-    depends_on:
-      - cassandra
-  cassandra3:
-    image: cassandra:latest
-    container_name: cassandra3
-    ports:
-      - "9044:9042"
-    environment:
-      CASSANDRA_CLUSTER_NAME: "MyCassandraCluster"
-      CASSANDRA_SEEDS: "cassandra"
-      CASSANDRA_DC: "DC1"
-      CASSANDRA_RACK: "Rack3"
-      CASSANDRA_ENDPOINT_SNITCH: "GossipingPropertyFileSnitch"
-      MAX_HEAP_SIZE: "512M"
-      HEAP_NEWSIZE: "100M"
-    networks:
-      - docker_network
-    volumes:
-      - ./cassandra3:/var/lib/cassandra
-    depends_on:
-      - cassandra2
-  cassandra:
-    image: cassandra:latest
-    container_name: cassandra
-    ports:
-      - "9042:9042"
-    environment:
-      CASSANDRA_CLUSTER_NAME: "MyCassandraCluster"
-      CASSANDRA_DC: "DC1"
-      CASSANDRA_RACK: "Rack1"
-      CASSANDRA_ENDPOINT_SNITCH: "GossipingPropertyFileSnitch"
-    networks:
-      - docker_network
-    volumes:
-      - ./cassandra:/var/lib/cassandra
-  # NoSQL Document Store
-  mongodb:
-    image: mongo:latest
-    container_name: mongodb
-    ports:
-      - "27017:27017"
-    environment:
-      MONGO_INITDB_ROOT_USERNAME: admin
-      MONGO_INITDB_ROOT_PASSWORD: secretsecret
-    networks:
-      - docker_network 
-    volumes:
-      - mongodb_data:/data/db
-  python:
-    build: ./python
-    container_name: python
-    volumes:
-      - ./python:/app
-    tty: true
-    networks:
-      - docker_network
-  minio:
-    image: minio/minio:latest
-    container_name: minio
-    hostname: minio
-    ports:
-      - "9000:9000"   # Port API S3
-      - "9001:9001"   # Port Web Console
-    environment:
-      MINIO_ROOT_USER: admin
-      MINIO_ROOT_PASSWORD: secretsecret
-    volumes:
-      - ./minio/data:/data1
-    #   - ./minio/data2:/data2
-    #   - ./minio/data3:/data3
-    #   - ./minio/data4:/data4
-    command: server /data --console-address ":9001"
-    # command: server /data1 /data2 /data3 /data4 --console-address ":9001"
-    restart: unless-stopped
-    networks:
-      - docker_network
-  seaweedfs:
-    image: chrislusf/seaweedfs
-    container_name: seaweedfs
-    ports:
-      - "8334:8333" # API
-      - "9334:9333" # Cluster UI
-      - "8884:8888" # Filer UI
-    volumes:
-      - seaweedfs-data1:/data
-    environment:
-      - AWS_ACCESS_KEY_ID=admin
-      - AWS_SECRET_ACCESS_KEY=secret
-    command: "server -dir=/data -filer -s3 -s3.port=8333 -volume.max=50 -master.volumeSizeLimitMB=200"
-    networks:
-      - docker_network
-  jupyter:
-    build: ./jupyter
-    container_name: jupyter
-    ports:
-      - "8888:8888"
-    environment:
-      - JUPYTER_ENABLE_LAB=yes
-      - JUPYTER_TOKEN=secretsecret
-    volumes:
-      - ./jupyter:/home/jovyan/work
-    networks:
-      - docker_network 
   kafka:
     image: apache/kafka:latest
     container_name: kafka
@@ -196,66 +310,29 @@ services:
       - ./kafka:/var/lib/kafka/data
     networks:
       - docker_network
-  postgres:
-    image: postgres:15-alpine
-    container_name: postgres
-    environment:
-      POSTGRES_USER: admin
-      POSTGRES_PASSWORD: secretsecret
-    ports:
-      - "5432:5432"
+
+  app:
+    build: ./python
+    container_name: app
     volumes:
-      - pgdata:/var/lib/postgresql/data
-    networks:
-      - docker_network
-    command:
-      - postgres
-      - -c
-      - wal_level=logical
-      - -c
-      - max_replication_slots=10
-      - -c
-      - max_wal_senders=10
-  debezium:
-    image: quay.io/debezium/connect:3.2
-    container_name: debezium
-    ports:
-      - "8083:8083"
+      - ./python:/app
+    tty: true
     depends_on:
       - kafka
-      - postgres
-      - seaweedfs
-      - nifi
-    environment:
-      BOOTSTRAP_SERVERS: kafka:9092
-      GROUP_ID: 1
-      CONFIG_STORAGE_TOPIC: cdc_connect_configs
-      OFFSET_STORAGE_TOPIC: cdc_connect_offsets
-      STATUS_STORAGE_TOPIC: cdc_connect_statuses
     networks:
       - docker_network
-  nifi:
-    image: apache/nifi:2.6.0
-    container_name: nifi
+  seaweedfs:
+    image: chrislusf/seaweedfs
+    container_name: seaweedfs
     ports:
-      - "8443:8443"
+      - "8334:8333" # API
+      - "9334:9333" # Cluster UI
+      - "8884:8888" # Filer UI
+    volumes:
+      - seaweedfs-data:/data
     environment:
-      SINGLE_USER_CREDENTIALS_USERNAME: admin
-      SINGLE_USER_CREDENTIALS_PASSWORD: "AdminNifi123456!"
-      NIFI_JVM_HEAP_INIT: 256m
-      NIFI_JVM_HEAP_MAX: 768m
-    networks:
-      - docker_network
-    volumes:
-      - nifi-conf:/opt/nifi/nifi-current/conf
-      - nifi-state:/opt/nifi/nifi-current/state
-      - nifi-database:/opt/nifi/nifi-current/database 
-  cloudbeaver:
-    image: dbeaver/cloudbeaver:24.0.0
-    container_name: cloudbeaver
-    ports:
-      - "8080:8978"
-    volumes:
-      - ./cloudbeaver:/opt/cloudbeaver/workspace
+      - AWS_ACCESS_KEY_ID=admin
+      - AWS_SECRET_ACCESS_KEY=secret
+    command: "server -dir=/data -filer -s3 -s3.port=8333 -volume.max=50 -master.volumeSizeLimitMB=200"
     networks:
       - docker_network
