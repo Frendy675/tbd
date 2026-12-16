@@ -1,0 +1,76 @@
+{
+  "recorded_at_utc": "2026-12-16T11:38:00.408321+00:00",
+  "dag_id": "dag_lineage",
+  "run_id": "manual__2026-12-16T11:37:50.931099+00:00",
+  "edges": [
+    {
+      "from": "/opt/airflow/dags/transaction.csv",
+      "to": "/opt/airflow/dags/transaksi_valid_lineage.csv",
+      "transformation": "filter(quantity > 0)",
+      "input_rows": 220,
+      "output_rows": 218
+    },
+    {
+      "from": "/opt/airflow/dags/transaction.csv",
+      "to": "/opt/airflow/dags/transaksi_karantina_lineage.csv",
+      "transformation": "filter(NOT (quantity > 0))",
+      "input_rows": 220,
+      "output_rows": 2
+    }
+  ],
+  "nodes": {
+    "source": {
+      "node_id": "/opt/airflow/dags/transaction.csv",
+      "rows": 220,
+      "columns": [
+        "transaction_id",
+        "transaction_date",
+        "customer_id",
+        "product_sku",
+        "payment_method",
+        "quantity",
+        "unit_price",
+        "amount",
+        "source_system",
+        "ingestion_batch"
+      ],
+      "sha256_short": "b33d112510853077",
+      "source_systems": [
+        "pos_store_jkt",
+        "pos_store_plm",
+        "web_checkout"
+      ],
+      "ingestion_batches": [
+        "BATCH-20261201-01",
+        "BATCH-20261202-01",
+        "BATCH-20261203-01",
+        "BATCH-20261204-01",
+        "BATCH-20261205-01",
+        "BATCH-20261206-01",
+        "BATCH-20261207-01",
+        "BATCH-20261208-01",
+        "BATCH-20261209-01",
+        "BATCH-20261210-01",
+        "BATCH-20261211-01",
+        "BATCH-20261212-01",
+        "BATCH-20261213-01",
+        "BATCH-20261214-01",
+        "BATCH-20261215-01"
+      ]
+    },
+    "outputs": [
+      {
+        "node_id": "/opt/airflow/dags/transaksi_valid_lineage.csv",
+        "role": "valid_output",
+        "rows": 218,
+        "sha256_short": "34999bba46260459"
+      },
+      {
+        "node_id": "/opt/airflow/dags/transaksi_karantina_lineage.csv",
+        "role": "quarantine_output",
+        "rows": 2,
+        "sha256_short": "0d8a32f7790360c5"
+      }
+    ]
+  }
+}

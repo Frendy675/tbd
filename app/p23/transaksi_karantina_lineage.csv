@@ -1,0 +1,3 @@
+transaction_id,transaction_date,customer_id,product_sku,payment_method,quantity,unit_price,amount,source_system,ingestion_batch
+TX-202612-0050,2026-12-08,CUST-049,SKU-100,CC,-2,250000.0,-500000.0,pos_store_jkt,BATCH-20261208-01
+TX-202612-0105,2026-12-07,CUST-013,SKU-113,QRIS,0,75000.0,0.0,pos_store_plm,BATCH-20261207-01
